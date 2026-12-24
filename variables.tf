@@ -40,9 +40,9 @@ DESC
 variable "retry_error_message_regex" {
   description = <<DESC
 Regular expressions for answers from Graph to retry on, beyond the errors the provider always retries
-(408, 429 and 5xx). Null retries only those. The provider tests them against every answer, one that worked
-included, with its address and body, so match the words of one error. The POST of create_policy is never
-retried on these.
+(408, 429 and 5xx). Null or an empty list retries only those. The provider tests them against every answer, one
+that worked included, with its address and body, so match the words of one error. The POST of create_policy is
+never retried on these.
 DESC
   type        = list(string)
   default     = null

@@ -8,7 +8,7 @@ data "msgraph_resource" "policy" {
     { for name, property in local.properties : name => "value[0].${property}" },
   )
 
-  retry = var.retry_error_message_regex == null ? null : { error_message_regex = var.retry_error_message_regex }
+  retry = length(coalesce(var.retry_error_message_regex, [])) == 0 ? null : { error_message_regex = var.retry_error_message_regex }
 
   timeouts {
     read = var.timeouts.read
@@ -148,7 +148,7 @@ resource "msgraph_update_resource" "this" {
   ignore_missing_property = var.ignore_missing_property
   response_export_values  = local.properties
 
-  retry = var.retry_error_message_regex == null ? null : { error_message_regex = var.retry_error_message_regex }
+  retry = length(coalesce(var.retry_error_message_regex, [])) == 0 ? null : { error_message_regex = var.retry_error_message_regex }
 
   timeouts {
     create = var.timeouts.create

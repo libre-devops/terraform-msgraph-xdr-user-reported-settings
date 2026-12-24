@@ -842,6 +842,31 @@ run "a_retry_expression_that_matches_the_start_of_an_answer_is_refused" {
   expect_failures = [var.retry_error_message_regex]
 }
 
+# The provider looks at the body too, and an error often names a property.
+run "a_retry_expression_that_matches_the_name_of_a_setting_is_refused" {
+  command = plan
+
+  variables {
+    retry_error_message_regex = ["isReportToMicrosoftEnabled"]
+  }
+
+  expect_failures = [var.retry_error_message_regex]
+}
+
+# The provider refuses an empty list, with an error that does not name the input.
+run "no_retry_expressions_means_none" {
+  command = plan
+
+  variables {
+    retry_error_message_regex = []
+  }
+
+  assert {
+    condition     = data.msgraph_resource.policy.retry == null && msgraph_update_resource.this.retry == null
+    error_message = "An empty list should count as one that was not given."
+  }
+}
+
 run "a_retry_expression_that_is_null_is_refused" {
   command = plan
 
@@ -868,7 +893,7 @@ run "an_answer_that_worked_holds_the_address_and_the_status" {
 
   assert {
     condition = alltrue([
-      for expression in ["^GET .*Policies$", "^GET .*DefaultReportSubmissionPolicy", "^PATCH", "/beta/", "(?i)policy", "(?i)email", "200", "OK", "204", "(?i)content", "(?i)error", "(?i)unavailable", "(?i)response", "no body"] :
+      for expression in ["^GET .*Policies$", "^GET .*DefaultReportSubmissionPolicy", "^PATCH", "/beta/", "(?i)policy", "(?i)email", "200", "OK", "204", "(?i)content", "(?i)error", "(?i)unavailable", "(?i)response", "no body", "^GET https", "customizedReportRecipientEmailAddress"] :
       can(regex("(?m)${expression}", local.answers_that_worked))
     ])
     error_message = "Each of these is in what the provider tests for an answer that worked."

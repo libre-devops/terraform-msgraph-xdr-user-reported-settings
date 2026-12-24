@@ -282,6 +282,10 @@ All problems are reported together:
 - with `send_every_setting`, two things that Graph is known to answer `500` to: an empty address, and
   `custom_sender` with no address in the configuration or in the policy
 
+A `retry_error_message_regex` is checked before all of those. It must not match an answer that worked, by its address,
+its status or the name of a setting in Graph. One that matches an email address of yours still passes, and repeats the
+call until its timeout.
+
 It warns, without failing, when:
 
 - `report_to_mailbox` is true and the policy names no mailbox, because Microsoft then uses the global
