@@ -158,8 +158,8 @@ What the module calls, and when:
 
 ## What is sent, and what is checked
 
-By the reference pages, all thirteen can be changed. The tenant this was tested on was sent twelve of them, and
-answered like this:
+All thirteen are [documented](https://learn.microsoft.com/en-us/graph/api/security-emailthreatsubmissionpolicy-update?view=graph-rest-beta)
+as settings that can be changed. The tenant this was tested on was sent twelve of them, and answered like this:
 
 | Setting | Graph's answer | What the policy then held |
 | ------- | -------------- | ------------------------- |
@@ -349,14 +349,15 @@ run "plan" {
 
 - **It changes the whole tenant.** There is one policy for every user. Call the module once per tenant:
   two configurations that give the same setting would keep undoing each other.
-- **With no mailbox named, reports go to the global administrator's.** A tenant starts out that way: reports go
-  to Microsoft and to a mailbox, and the policy names none. This and the next two points are from Microsoft's page
-  [User reported settings](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox).
-- **Reports to your mailbox only.** `notify_after_review` has to be on when `report_to_microsoft` is off, and Graph does
-  not turn it on. [What is sent, and what is checked](#what-is-sent-and-what-is-checked) has the PowerShell command.
-- **Another vendor's report button.** In a tenant that uses one, both destinations can be off although reports go to
-  your mailbox. Graph does not show which button is in use, so look at the portal's page first. In such a tenant leave
-  `report_to_mailbox` out. `report_to_microsoft` also gives Microsoft the content of the reported emails.
+- **With no mailbox named, reports go to the [global administrator's](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox).**
+  A tenant starts out that way: reports go to Microsoft and to a mailbox, and the policy names none.
+- **Reports to your mailbox only.** `notify_after_review` [has to be on](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox)
+  when `report_to_microsoft` is off, and Graph does not turn it on. [What is sent, and what is checked](#what-is-sent-and-what-is-checked)
+  has the PowerShell command.
+- **Another vendor's report button.** In a tenant that uses one, both destinations [can be off](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox)
+  although reports go to your mailbox. Graph does not show which button is in use, so look at the portal's page first.
+  In such a tenant leave `report_to_mailbox` out. `report_to_microsoft` also gives Microsoft the content of the reported
+  emails.
 - **The policy's mailbox may not be the one that gets the reports.** A separate report submission rule decides
   that, and Graph does not show it. The portal keeps the two the same, and Exchange Online PowerShell does not.
   `Get-ReportSubmissionRule` shows the rule.
@@ -381,13 +382,14 @@ run "plan" {
   `ThreatSubmissionPolicy.ReadWrite.All`, with admin consent. The provider signs in from the `ARM_*` environment
   variables, or as the service principal that the Azure CLI is signed in as. That identity can change where every
   user's reports go, so protect its pipeline as you would an administrator's account.
-- **A plan that works does not show that the identity may change the policy.** A plan only reads, and by the
-  reference pages `ThreatSubmission.Read.All` is enough for that.
+- **A plan that works does not show that the identity may change the policy.** A plan only reads, and
+  [`ThreatSubmission.Read.All`](https://learn.microsoft.com/en-us/graph/api/security-emailthreatsubmissionpolicy-get?view=graph-rest-beta#permissions)
+  should be enough for that.
 
 ## What the beta API does
 
-The answers to `PATCH` were seen on one tenant in December 2026. The rest comes from the
-[reference pages](https://learn.microsoft.com/en-us/graph/api/resources/security-emailthreatsubmissionpolicy?view=graph-rest-beta).
+The answers to `PATCH` were seen on one tenant in December 2026. The rest is as
+[documented](https://learn.microsoft.com/en-us/graph/api/resources/security-emailthreatsubmissionpolicy?view=graph-rest-beta).
 
 | What Graph does | What it means here |
 | --------------- | ------------------ |
@@ -404,7 +406,7 @@ Not tested on a live tenant yet:
 - `create_policy`: whether Graph lists nothing for a tenant with no policy, whether a `PATCH` alone would
   create one, and whether the `PATCH` finds the policy straight after the `POST`. If it does not, the
   apply fails with a `404`, and applying again carries on without a second `POST`.
-- Whether a policy made by `create_policy` has `report_from_quarantine` on. The reference pages give both values.
+- Whether a policy made by `create_policy` has `report_from_quarantine` on. Both values are documented.
 - Turning `report_to_mailbox` on or off. The tenant had it on, and it stayed on.
 - An address other than an empty one. Graph may accept it.
 - The seven settings on a tenant that has a reporting mailbox, a custom sender or customised messages.

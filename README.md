@@ -158,8 +158,8 @@ What the module calls, and when:
 
 ## What is sent, and what is checked
 
-By the reference pages, all thirteen can be changed. The tenant this was tested on was sent twelve of them, and
-answered like this:
+All thirteen are [documented](https://learn.microsoft.com/en-us/graph/api/security-emailthreatsubmissionpolicy-update?view=graph-rest-beta)
+as settings that can be changed. The tenant this was tested on was sent twelve of them, and answered like this:
 
 | Setting | Graph's answer | What the policy then held |
 | ------- | -------------- | ------------------------- |
@@ -349,14 +349,15 @@ run "plan" {
 
 - **It changes the whole tenant.** There is one policy for every user. Call the module once per tenant:
   two configurations that give the same setting would keep undoing each other.
-- **With no mailbox named, reports go to the global administrator's.** A tenant starts out that way: reports go
-  to Microsoft and to a mailbox, and the policy names none. This and the next two points are from Microsoft's page
-  [User reported settings](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox).
-- **Reports to your mailbox only.** `notify_after_review` has to be on when `report_to_microsoft` is off, and Graph does
-  not turn it on. [What is sent, and what is checked](#what-is-sent-and-what-is-checked) has the PowerShell command.
-- **Another vendor's report button.** In a tenant that uses one, both destinations can be off although reports go to
-  your mailbox. Graph does not show which button is in use, so look at the portal's page first. In such a tenant leave
-  `report_to_mailbox` out. `report_to_microsoft` also gives Microsoft the content of the reported emails.
+- **With no mailbox named, reports go to the [global administrator's](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox).**
+  A tenant starts out that way: reports go to Microsoft and to a mailbox, and the policy names none.
+- **Reports to your mailbox only.** `notify_after_review` [has to be on](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox)
+  when `report_to_microsoft` is off, and Graph does not turn it on. [What is sent, and what is checked](#what-is-sent-and-what-is-checked)
+  has the PowerShell command.
+- **Another vendor's report button.** In a tenant that uses one, both destinations [can be off](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox)
+  although reports go to your mailbox. Graph does not show which button is in use, so look at the portal's page first.
+  In such a tenant leave `report_to_mailbox` out. `report_to_microsoft` also gives Microsoft the content of the reported
+  emails.
 - **The policy's mailbox may not be the one that gets the reports.** A separate report submission rule decides
   that, and Graph does not show it. The portal keeps the two the same, and Exchange Online PowerShell does not.
   `Get-ReportSubmissionRule` shows the rule.
@@ -381,13 +382,14 @@ run "plan" {
   `ThreatSubmissionPolicy.ReadWrite.All`, with admin consent. The provider signs in from the `ARM_*` environment
   variables, or as the service principal that the Azure CLI is signed in as. That identity can change where every
   user's reports go, so protect its pipeline as you would an administrator's account.
-- **A plan that works does not show that the identity may change the policy.** A plan only reads, and by the
-  reference pages `ThreatSubmission.Read.All` is enough for that.
+- **A plan that works does not show that the identity may change the policy.** A plan only reads, and
+  [`ThreatSubmission.Read.All`](https://learn.microsoft.com/en-us/graph/api/security-emailthreatsubmissionpolicy-get?view=graph-rest-beta#permissions)
+  should be enough for that.
 
 ## What the beta API does
 
-The answers to `PATCH` were seen on one tenant in December 2026. The rest comes from the
-[reference pages](https://learn.microsoft.com/en-us/graph/api/resources/security-emailthreatsubmissionpolicy?view=graph-rest-beta).
+The answers to `PATCH` were seen on one tenant in December 2026. The rest is as
+[documented](https://learn.microsoft.com/en-us/graph/api/resources/security-emailthreatsubmissionpolicy?view=graph-rest-beta).
 
 | What Graph does | What it means here |
 | --------------- | ------------------ |
@@ -404,7 +406,7 @@ Not tested on a live tenant yet:
 - `create_policy`: whether Graph lists nothing for a tenant with no policy, whether a `PATCH` alone would
   create one, and whether the `PATCH` finds the policy straight after the `POST`. If it does not, the
   apply fails with a `404`, and applying again carries on without a second `POST`.
-- Whether a policy made by `create_policy` has `report_from_quarantine` on. The reference pages give both values.
+- Whether a policy made by `create_policy` has `report_from_quarantine` on. Both values are documented.
 - Turning `report_to_mailbox` on or off. The tenant had it on, and it stayed on.
 - An address other than an empty one. Graph may accept it.
 - The seven settings on a tenant that has a reporting mailbox, a custom sender or customised messages.
@@ -513,7 +515,7 @@ No modules.
 | <a name="input_create_policy"></a> [create\_policy](#input\_create\_policy) | Create the policy when the tenant has none, with one POST before the settings are written. It needs<br/>report\_to\_microsoft, which Graph requires to create a policy. Once the POST has worked it is never sent<br/>again, whatever changes later, and a tenant that already has a policy gets no POST at all, so this can stay<br/>on. The plan decides which it is, so do not keep a saved plan for long. With false, a tenant that has no<br/>policy fails the plan. | `bool` | `false` | no |
 | <a name="input_ignore_missing_property"></a> [ignore\_missing\_property](#input\_ignore\_missing\_property) | Whether a property this module sends, and Graph returns empty or leaves out, counts as unchanged. A<br/>setting that is false here counts as unchanged either way. Set true if Graph leaves out something it was<br/>sent, which with false shows a change on every plan. | `bool` | `false` | no |
 | <a name="input_retry_error_message_regex"></a> [retry\_error\_message\_regex](#input\_retry\_error\_message\_regex) | Regular expressions for answers from Graph to retry on, beyond the errors the provider always retries<br/>(408, 429 and 5xx). Null or an empty list retries only those. The provider tests them against every answer, one<br/>that worked included, with its address and body, so match the words of one error. A 404 cannot be one: it is how<br/>Graph says that the policy is gone. The POST of create\_policy is never retried on these. | `list(string)` | `null` | no |
-| <a name="input_send_every_setting"></a> [send\_every\_setting](#input\_send\_every\_setting) | Send all thirteen settings to Graph. With false, six are sent: report\_to\_microsoft, report\_to\_mailbox,<br/>ask\_before\_reporting, always\_report, never\_report and organization\_branding. The other seven are only<br/>compared with what the policy holds, and the plan fails when one differs. That is the default because, on<br/>the tenant this was tested on, Graph refused some of those with a 500, which stops the whole update, and<br/>answered that it had changed the others when it had not. With true, every setting given is sent, as<br/>Microsoft's reference pages describe. | `bool` | `false` | no |
+| <a name="input_send_every_setting"></a> [send\_every\_setting](#input\_send\_every\_setting) | Send all thirteen settings to Graph. With false, six are sent: report\_to\_microsoft, report\_to\_mailbox,<br/>ask\_before\_reporting, always\_report, never\_report and organization\_branding. The other seven are only<br/>compared with what the policy holds, and the plan fails when one differs. That is the default because, on<br/>the tenant this was tested on, Graph refused some of those with a 500, which stops the whole update, and<br/>answered that it had changed the others when it had not. With true, every setting given is sent. | `bool` | `false` | no |
 | <a name="input_timeouts"></a> [timeouts](#input\_timeouts) | Timeouts for reading and writing the policy, as Go durations such as 5m. Unset keys use the<br/>provider's defaults, except that create and update use 5m, not 30m: when Graph refuses a setting with a<br/>500, the provider sends the same PATCH again until the timeout. A plan reads the policy with the read<br/>timeout of the last apply too: if that proves too short, set a longer one and run<br/>terraform apply -refresh=false once. | <pre>object({<br/>    create = optional(string, "5m")<br/>    delete = optional(string)<br/>    read   = optional(string)<br/>    update = optional(string, "5m")<br/>  })</pre> | `{}` | no |
 | <a name="input_user_reported_settings"></a> [user\_reported\_settings](#input\_user\_reported\_settings) | What happens when a user reports an email. A setting left null is left as the tenant has it, so give<br/>only the ones to manage, and at least one that is sent.<br/><br/>Sent to Graph:<br/><br/>- report\_to\_microsoft: send reported emails to Microsoft for analysis.<br/>- report\_to\_mailbox: send reported emails to the reporting mailbox. With both off, users lose Microsoft's Report<br/>  button.<br/>- ask\_before\_reporting: users can confirm in a popup before they report.<br/>- always\_report: users can report straight away, without a confirmation popup.<br/>- never\_report: users can move the message to another folder without reporting it.<br/>- organization\_branding: put the organisation's logo in the emails to users.<br/><br/>Only compared with the policy, unless send\_every\_setting is true. The plan fails when the policy has another<br/>value:<br/><br/>- report\_from\_quarantine: users can report from the quarantine page.<br/>- notify\_after\_review: email the user who reported a message once an admin has reviewed it.<br/>- custom\_messages: customise the emails that tell users whether a message was phishing, spam or junk.<br/>- custom\_messages\_for\_phishing\_only: use the customised messages only for an email reported as phishing.<br/>- custom\_sender: send the emails to users from the custom sender.<br/>- reporting\_mailbox: the address that receives emails reported as phishing, junk or not junk. "" means none.<br/>- sender\_address: the address of the custom sender. "" means none. | <pre>object({<br/>    always_report                     = optional(bool)<br/>    ask_before_reporting              = optional(bool)<br/>    custom_messages                   = optional(bool)<br/>    custom_messages_for_phishing_only = optional(bool)<br/>    custom_sender                     = optional(bool)<br/>    never_report                      = optional(bool)<br/>    notify_after_review               = optional(bool)<br/>    organization_branding             = optional(bool)<br/>    report_from_quarantine            = optional(bool)<br/>    report_to_mailbox                 = optional(bool)<br/>    report_to_microsoft               = optional(bool)<br/>    reporting_mailbox                 = optional(string)<br/>    sender_address                    = optional(string)<br/>  })</pre> | n/a | yes |
 

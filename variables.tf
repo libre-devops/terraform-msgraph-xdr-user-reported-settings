@@ -63,8 +63,7 @@ Send all thirteen settings to Graph. With false, six are sent: report_to_microso
 ask_before_reporting, always_report, never_report and organization_branding. The other seven are only
 compared with what the policy holds, and the plan fails when one differs. That is the default because, on
 the tenant this was tested on, Graph refused some of those with a 500, which stops the whole update, and
-answered that it had changed the others when it had not. With true, every setting given is sent, as
-Microsoft's reference pages describe.
+answered that it had changed the others when it had not. With true, every setting given is sent.
 DESC
   type        = bool
   default     = false
