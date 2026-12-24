@@ -312,8 +312,10 @@ if (-not (Test-LdoYaml -Path ./settings -SchemaPath $schema -Strict -Quiet)) { t
 
 `-Quiet` answers true or false. Without it `Test-LdoYaml` lists the problems, and a pipeline step still passes.
 
-In this repository, `just yaml` runs both over the examples, as CI does on Linux and Windows. A file cannot show
-what the tenant's policy holds. The plan checks that.
+Both tools report a setting that is in one file twice, where Terraform uses the last one without a word. A file cannot
+show what the tenant's policy holds. The plan checks that.
+
+In this repository, `just yaml` runs both over the examples, as CI does on Linux and Windows.
 
 ## Testing a configuration that uses this module
 
