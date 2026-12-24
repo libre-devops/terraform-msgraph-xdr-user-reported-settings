@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/libre-devops/terraform-msgraph-xdr-user-reported-settings/main/schema/user-reported-settings.schema.json",
+  "title": "Defender user-reported email settings",
+  "description": "User-reported email settings in YAML, for passing to terraform-msgraph-xdr-user-reported-settings with yamldecode, as its examples do. The keys are the names inside the module's user_reported_settings input. A setting left out is left as the tenant has it.",
+  "type": "object",
+  "additionalProperties": false,
+  "minProperties": 1,
+  "properties": {
+    "always_report": {
+      "description": "Users can report straight away, without a confirmation popup.",
+      "type": "boolean"
+    },
+    "ask_before_reporting": {
+      "description": "Users can confirm in a popup before they report.",
+      "type": "boolean"
+    },
+    "custom_messages": {
+      "description": "Customise the emails that tell users whether a message was phishing, spam or junk. Not changed from here: it is compared with the policy, and sent only when the module's send_every_setting is true.",
+      "type": "boolean"
+    },
+    "custom_messages_for_phishing_only": {
+      "description": "Use the customised messages only for an email reported as phishing. Not changed from here: it is compared with the policy, and sent only when the module's send_every_setting is true.",
+      "type": "boolean"
+    },
+    "custom_sender": {
+      "description": "Send the emails to users from the custom sender. Not changed from here: it is compared with the policy, and sent only when the module's send_every_setting is true.",
+      "type": "boolean"
+    },
+    "never_report": {
+      "description": "Users can move the message to another folder without reporting it.",
+      "type": "boolean"
+    },
+    "notify_after_review": {
+      "description": "Email the user who reported a message once an admin has reviewed it. Not changed from here: it is compared with the policy, and sent only when the module's send_every_setting is true.",
+      "type": "boolean"
+    },
+    "organization_branding": {
+      "description": "Put the organisation's logo in the emails to users. Upload the logo in the Microsoft 365 admin center first.",
+      "type": "boolean"
+    },
+    "report_from_quarantine": {
+      "description": "Users can report from the quarantine page. Not changed from here: it is compared with the policy, and sent only when the module's send_every_setting is true.",
+      "type": "boolean"
+    },
+    "report_to_mailbox": {
+      "description": "Send reported emails to the reporting mailbox. Where the policy names none, that is the global administrator's.",
+      "type": "boolean"
+    },
+    "report_to_microsoft": {
+      "description": "Send reported emails to Microsoft for analysis.",
+      "type": "boolean"
+    },
+    "reporting_mailbox": {
+      "description": "The address that receives emails reported as phishing, junk or not junk. An empty string means none. Not changed from here: it is compared with the policy, and sent only when the module's send_every_setting is true.",
+      "type": "string",
+      "pattern": "^([^@\\s]+@[^@\\s]+\\.[^@\\s]+)?$"
+    },
+    "sender_address": {
+      "description": "The address of the custom sender. An empty string means none. Not changed from here: it is compared with the policy, and sent only when the module's send_every_setting is true.",
+      "type": "string",
+      "pattern": "^([^@\\s]+@[^@\\s]+\\.[^@\\s]+)?$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "custom_sender"
+        ],
+        "properties": {
+          "custom_sender": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sender_address": {
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

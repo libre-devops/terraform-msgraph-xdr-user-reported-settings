@@ -1,0 +1,27 @@
+# Provider arguments and blocks this module deliberately does not expose.
+#
+# `just schema-coverage` (and CI) compares every resource in the module with the provider schema and
+# fails on any argument or block the module does not set, any deprecated or removed one it still
+# sets, and a missing timeouts block. A gap left on purpose is listed here with the reason, so the
+# decision is reviewed in the pull request. path is the resource type, then the argument or block,
+# with nested blocks separated by dots. An entry that no longer matches a gap fails the check too.
+
+exclusions:
+  - path: msgraph_resource_action.action
+    reason: The POST that creates the policy goes to the collection itself, with no action path after it.
+  - path: msgraph_resource_action.headers
+    reason: Creating the policy takes no headers beyond the provider's own.
+  - path: msgraph_resource_action.query_parameters
+    reason: Creating the policy takes no query parameters.
+  - path: msgraph_resource_action.response_export_values
+    reason: >-
+      The policy always has the same id, and msgraph_update_resource reads every setting back
+      straight afterwards, so there is nothing to keep from the POST's answer.
+  - path: msgraph_resource_action.retry
+    reason: >-
+      The provider matches a retry expression against successful answers too, so one could send the
+      POST that creates the policy twice. The transient errors are retried without it.
+  - path: msgraph_update_resource.read_query_parameters
+    reason: Reading the policy takes no query parameters, and returns it whole.
+  - path: msgraph_update_resource.update_query_parameters
+    reason: Updating the policy takes no query parameters.

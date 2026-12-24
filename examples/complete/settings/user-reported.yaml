@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../schema/user-reported-settings.schema.json
+
+# Where a reported email goes. Giving the reporting_mailbox variable sends it to that mailbox as well.
+report_to_microsoft: true
+
+# What a user can do with a suspicious email.
+ask_before_reporting: true
+always_report: true
+never_report: false
+
+# The organisation's logo in the emails that users get back. Upload it in the Microsoft 365 admin center first.
+organization_branding: true
+
+# These are only checked: the plan fails when the policy has another value.
+custom_messages: false
+# report_from_quarantine: true
+# notify_after_review: true
+# custom_messages_for_phishing_only: false

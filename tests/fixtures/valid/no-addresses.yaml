@@ -1,0 +1,5 @@
+# As a tenant starts out: reports go to a mailbox, and the policy names none.
+custom_sender: false
+report_to_mailbox: true
+reporting_mailbox: ""
+sender_address: ""

@@ -1,0 +1,13 @@
+always_report: true
+ask_before_reporting: true
+custom_messages: true
+custom_messages_for_phishing_only: true
+custom_sender: true
+never_report: false
+notify_after_review: true
+organization_branding: true
+report_from_quarantine: true
+report_to_mailbox: true
+report_to_microsoft: true
+reporting_mailbox: reported-emails@example.com
+sender_address: security@example.com
