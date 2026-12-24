@@ -416,6 +416,23 @@ Not tested on a live tenant yet:
 - [`examples/complete`](./examples/complete): five switches that are sent and one that is checked in YAML, the two
   addresses as optional input variables, and how to put the old settings back.
 
+## Terraform policy
+
+[`policies`](./policies) holds [Terraform policies](https://developer.hashicorp.com/terraform/policy) for
+the resources this module manages. In an HCP Terraform or Terraform Enterprise policy set they check
+every plan, whichever module or resource block a resource comes from.
+
+| Policy | Resource | What it asks for |
+|--------|----------|------------------|
+| `user_reports_go_somewhere` | `msgraph_update_resource` | Set `isReportToMicrosoftEnabled` or `isReportToCustomizedEmailAddressEnabled` to true (`report_to_microsoft` and `report_to_mailbox` in the Libre DevOps module), so that an email a user reports reaches somebody. Ignore this if the tenant uses another vendor's report button. |
+
+They warn and never stop a run, and the module works the same without them. To use them, copy the
+folder at a release tag into the repository behind your policy set, and raise `enforcement_level` on
+the ones that should stop a run. They need Terraform 1.17 or later. `just policy` checks them with
+[`tfpolicy`](https://developer.hashicorp.com/terraform/policy/install), and the
+[Terraform policy standards](https://libredevops.org/docs/documents/terraform-policy-standards) say how
+they are written.
+
 ## Developing
 
 Local work needs **PowerShell 7+** and **[`just`](https://github.com/casey/just)**, because the recipes
@@ -427,9 +444,9 @@ Run `just` to list recipes: `just update-ldo-pwsh` (install or force-update Libr
 PSGallery), `just validate`, `just scan` (Trivy only), `just pwsh-analyze` (PSScriptAnalyzer only),
 `just schema-coverage` (every provider argument and block exposed; needs uv), `just plan`,
 `just apply <example>`, `just destroy <example>`, `just test`, `just yaml` (the YAML files against the
-schema; needs uv), and `just docs`. Releasing is also `just`:
-`just increment-release [patch|minor|major]` bumps, tags, and publishes a GitHub release, and the
-Terraform Registry picks up the tag.
+schema; needs uv), `just policy` (the Terraform policies and their tests; needs tfpolicy), and
+`just docs`. Releasing is also `just`: `just increment-release [patch|minor|major]` bumps, tags, and
+publishes a GitHub release, and the Terraform Registry picks up the tag.
 
 CI runs the offline checks only, because an apply changes the tenant's one policy and a destroy does not
 put it back. The same goes for `just apply`: save the `before` output before `just destroy`.
