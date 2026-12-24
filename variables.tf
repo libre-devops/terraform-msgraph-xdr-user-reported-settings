@@ -41,8 +41,8 @@ variable "retry_error_message_regex" {
   description = <<DESC
 Regular expressions for answers from Graph to retry on, beyond the errors the provider always retries
 (408, 429 and 5xx). Null or an empty list retries only those. The provider tests them against every answer, one
-that worked included, with its address and body, so match the words of one error. The POST of create_policy is
-never retried on these.
+that worked included, with its address and body, so match the words of one error. A 404 cannot be one: it is how
+Graph says that the policy is gone. The POST of create_policy is never retried on these.
 DESC
   type        = list(string)
   default     = null
@@ -51,9 +51,9 @@ DESC
     # regexall fails on a null and on something that is not a regular expression. (?m) because the text holds
     # several answers, and ^ has to match where each of them starts.
     condition = alltrue([
-      for expression in coalesce(var.retry_error_message_regex, []) : try(length(regexall("(?m)${expression}", local.answers_that_worked)) == 0, false)
+      for expression in coalesce(var.retry_error_message_regex, []) : try(length(regexall("(?m)${expression}", local.answers_not_to_retry)) == 0, false)
     ])
-    error_message = "One of retry_error_message_regex is not a regular expression, or also matches an answer that worked, so the provider would send every call again until its timeout. Match the words of one error, such as \"temporarily unavailable\"."
+    error_message = "One of retry_error_message_regex is not a regular expression, or also matches an answer that worked or a 404, which is how Graph says that the policy is gone. The provider would then send that call again until its timeout. Match the words of one error, such as \"temporarily unavailable\"."
   }
 }
 
@@ -75,7 +75,9 @@ variable "timeouts" {
   description = <<DESC
 Timeouts for reading and writing the policy, as Go durations such as 5m. Unset keys use the
 provider's defaults, except that create and update use 5m, not 30m: when Graph refuses a setting with a
-500, the provider sends the same PATCH again until the timeout.
+500, the provider sends the same PATCH again until the timeout. A plan reads the policy with the read
+timeout of the last apply too: if that proves too short, set a longer one and run
+terraform apply -refresh=false once.
 DESC
   type = object({
     create = optional(string, "5m")

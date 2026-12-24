@@ -86,9 +86,11 @@ locals {
   }
   how_to_write_an_address = var.send_every_setting ? "Write it as name@example.com, or leave it out." : "Write it as name@example.com, or \"\" for none."
 
-  # What the provider tests retry_error_message_regex against when a call has worked. The last line has the
-  # names that are in the body. The values are left out, because they may not be known yet.
-  answers_that_worked = <<-TEXT
+  # The answers that must never be asked for again: the ones that worked, and the 404 for a policy that is gone.
+  # Retried, that one stops every plan, and it goes on doing so after the expression has been taken out, because
+  # the provider reads the policy with the expression that is in the state. The last line has the names in a
+  # policy. The values are left out, because they may not be known yet.
+  answers_not_to_retry = <<-TEXT
     GET https://graph.microsoft.com/${var.api_version}/${local.policies_url}
     GET https://graph.microsoft.com/${var.api_version}/${local.policy_url}
     PATCH https://graph.microsoft.com/${var.api_version}/${local.policy_url}
@@ -96,6 +98,9 @@ locals {
     RESPONSE 204: 204 No Content
     ERROR CODE UNAVAILABLE
     Response contained no body
+    RESPONSE 404: 404 Not Found
+    ERROR CODE: ResourceNotFound
+    { "error": { "code": "ResourceNotFound", "message": "The requested resource does not exist.", "innerError": { "date": "", "request-id": "", "client-request-id": "" } } }
     ${join(" ", values(local.properties))}
   TEXT
 }

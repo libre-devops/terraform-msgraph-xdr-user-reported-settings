@@ -887,16 +887,27 @@ run "a_retry_expression_that_is_not_one_is_refused" {
   expect_failures = [var.retry_error_message_regex]
 }
 
+# A 404 is how Graph says that the policy is gone.
+run "a_retry_on_a_404_is_refused" {
+  command = plan
+
+  variables {
+    retry_error_message_regex = ["(?i)does not exist"]
+  }
+
+  expect_failures = [var.retry_error_message_regex]
+}
+
 # One run can only show that a whole list is refused, so the words are looked for here.
-run "an_answer_that_worked_holds_the_address_and_the_status" {
+run "the_answers_not_to_retry" {
   command = plan
 
   assert {
     condition = alltrue([
-      for expression in ["^GET .*Policies$", "^GET .*DefaultReportSubmissionPolicy", "^PATCH", "/beta/", "(?i)policy", "(?i)email", "200", "OK", "204", "(?i)content", "(?i)error", "(?i)unavailable", "(?i)response", "no body", "^GET https", "customizedReportRecipientEmailAddress"] :
-      can(regex("(?m)${expression}", local.answers_that_worked))
+      for expression in ["^GET .*Policies$", "^GET .*DefaultReportSubmissionPolicy", "^PATCH", "/beta/", "(?i)policy", "(?i)email", "200", "OK", "204", "(?i)content", "(?i)error", "(?i)unavailable", "(?i)response", "no body", "^GET https", "customizedReportRecipientEmailAddress", "^RESPONSE 404: 404 Not Found", "^ERROR CODE: ResourceNotFound", "\"code\"", "message", "innerError", "request-id"] :
+      can(regex("(?m)${expression}", local.answers_not_to_retry))
     ])
-    error_message = "Each of these is in what the provider tests for an answer that worked."
+    error_message = "Each of these is in an answer that worked, or in the 404 for a policy that is gone."
   }
 }
 

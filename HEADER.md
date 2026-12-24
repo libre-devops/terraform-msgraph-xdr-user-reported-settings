@@ -282,9 +282,9 @@ All problems are reported together:
 - with `send_every_setting`, two things that Graph is known to answer `500` to: an empty address, and
   `custom_sender` with no address in the configuration or in the policy
 
-A `retry_error_message_regex` is checked before all of those. It must not match an answer that worked, by its address,
-its status or the name of a setting in Graph. One that matches an email address of yours still passes, and repeats the
-call until its timeout.
+A `retry_error_message_regex` is checked before all of those. It must not match an answer that worked: not its address,
+its status, or the name of a setting in Graph. Nor may it match a 404, which is how Graph says that the policy is gone.
+One that matches an email address of yours still passes, and repeats the call until its timeout.
 
 It warns, without failing, when:
 
@@ -337,6 +337,7 @@ run "plan" {
 
 - **Name `Microsoft/msgraph` in `required_providers`**, as under [Usage](#usage), and also in any helper module that a
   test runs. Without it the mock does not apply, and the helper module calls Graph with your own sign-in.
+- **Mock every other provider too**, with `mock_provider "azurerm" {}` for example. One that is not mocked signs in.
 - **Write `command = plan` in each `run` block.** The default is `apply`.
 - **`found = 1`** is a tenant that has a policy, and `found = 0` one that has none. Add any of the seven checked
   settings that your configuration gives, under the names used here.
